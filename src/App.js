@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import './Dashboard.css';
+import './App.css';
 
 const Dashboard = () => {
     const [users, setUsers] = useState([]);
@@ -19,7 +19,6 @@ const Dashboard = () => {
             })
             .catch(error => console.error('Error fetching users:', error));
 
-        // Fetch devices without user
         axios.get('http://iot.mycdncloud.com:3005/devices/without-user')
             .then(response => {
                 setDevicesWithoutUser(response.data);
