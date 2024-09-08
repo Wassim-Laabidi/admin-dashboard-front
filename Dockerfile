@@ -12,6 +12,6 @@ RUN npm run build
 
 RUN npm install -g serve
 
-CMD ["serve", "-s", "build", "-l", "tcp://0.0.0.0:3005"]
+CMD ["serve", "-s", "build", "-l", "tcp://0.0.0.0:9000"]
 
-EXPOSE 3005
+EXPOSE 9000
