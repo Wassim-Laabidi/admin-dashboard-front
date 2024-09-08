@@ -21,7 +21,6 @@ const Dashboard = () => {
             })
             .catch(error => console.error('Error fetching users:', error));
 
-        // Fetch devices without user
         axios.get('http://iot.mycdncloud.com:3005/devices/without-user')
             .then(response => {
                 setDevicesWithoutUser(response.data);
@@ -49,7 +48,7 @@ const Dashboard = () => {
         axios.put(`http://iot.mycdncloud.com:3005/devices/${editingDevice.device_id}`, editingDevice)
             .then(() => {
                 setShowEditPopup(false);
-                window.location.reload(); // Refresh data
+                window.location.reload();
             })
             .catch(error => console.error('Error updating device:', error));
     };
@@ -150,57 +149,65 @@ const Dashboard = () => {
                 <div className="popup">
                     <div className="popup-inner">
                         <h2>Edit Device</h2>
-                        <form onSubmit={handleEditSubmit}>
-                            <label>Name:
+                        <form onSubmit={handleEditSubmit} className="edit-form">
+                            <div className="form-group">
+                                <label>Name:</label>
                                 <input
                                     type="text"
                                     name="name"
                                     value={editingDevice.name}
                                     onChange={handleInputChange}
                                 />
-                            </label>
-                            <label>Type:
+                            </div>
+                            <div className="form-group">
+                                <label>Type:</label>
                                 <input
                                     type="text"
                                     name="type"
                                     value={editingDevice.type}
                                     onChange={handleInputChange}
                                 />
-                            </label>
-                            <label>State Topic:
+                            </div>
+                            <div className="form-group">
+                                <label>State Topic:</label>
                                 <input
                                     type="text"
                                     name="state_topic"
                                     value={editingDevice.state_topic}
                                     onChange={handleInputChange}
                                 />
-                            </label>
-                            <label>Command Topic:
+                            </div>
+                            <div className="form-group">
+                                <label>Command Topic:</label>
                                 <input
                                     type="text"
                                     name="command_topic"
                                     value={editingDevice.command_topic}
                                     onChange={handleInputChange}
                                 />
-                            </label>
-                            <label>Payload On:
+                            </div>
+                            <div className="form-group">
+                                <label>Payload On:</label>
                                 <input
                                     type="text"
                                     name="payload_on"
                                     value={editingDevice.payload_on}
                                     onChange={handleInputChange}
                                 />
-                            </label>
-                            <label>Payload Off:
+                            </div>
+                            <div className="form-group">
+                                <label>Payload Off:</label>
                                 <input
                                     type="text"
                                     name="payload_off"
                                     value={editingDevice.payload_off}
                                     onChange={handleInputChange}
                                 />
-                            </label>
-                            <button type="submit">Save</button>
-                            <button type="button" onClick={() => setShowEditPopup(false)}>Cancel</button>
+                            </div>
+                            <div className="form-actions">
+                                <button type="submit">Save</button>
+                                <button type="button" onClick={() => setShowEditPopup(false)}>Cancel</button>
+                            </div>
                         </form>
                     </div>
                 </div>
