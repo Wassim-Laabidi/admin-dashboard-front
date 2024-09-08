@@ -1,18 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import './Dashboard.css';
 
 const Dashboard = () => {
     const [users, setUsers] = useState([]);
+    const [filteredUsers, setFilteredUsers] = useState([]);
     const [devicesWithoutUser, setDevicesWithoutUser] = useState([]);
     const [showWithoutUser, setShowWithoutUser] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [editingDevice, setEditingDevice] = useState(null);
 
     useEffect(() => {
+        
         axios.get('http://iot.mycdncloud.com:3005/users')
             .then(response => {
                 setUsers(response.data);
+                setFilteredUsers(response.data);
             })
             .catch(error => console.error('Error fetching users:', error));
 
+        // Fetch devices without user
         axios.get('http://iot.mycdncloud.com:3005/devices/without-user')
             .then(response => {
                 setDevicesWithoutUser(response.data);
@@ -20,9 +27,54 @@ const Dashboard = () => {
             .catch(error => console.error('Error fetching devices:', error));
     }, []);
 
+    const handleSearch = (event) => {
+        const query = event.target.value.toLowerCase();
+        setSearchQuery(query);
+        const filtered = users.filter(user =>
+            user.username.toLowerCase().includes(query) ||
+            user.user_id.toLowerCase().includes(query)
+        );
+        setFilteredUsers(filtered);
+    };
+
+    const handleEditClick = (device) => {
+        setEditingDevice(device);
+    };
+
+    const handleEditSubmit = (event) => {
+        event.preventDefault();
+        axios.put(`http://iot.mycdncloud.com:3005/devices/${editingDevice.device_id}`, editingDevice)
+            .then(() => {
+                setEditingDevice(null);
+                window.location.reload(); // Refresh data
+            })
+            .catch(error => console.error('Error updating device:', error));
+    };
+
+    const handleDeleteClick = (device_id) => {
+        axios.delete(`http://iot.mycdncloud.com:3005/devices/${device_id}`)
+            .then(() => {
+                window.location.reload();
+            })
+            .catch(error => console.error('Error deleting device:', error));
+    };
+
+    const handleInputChange = (event) => {
+        const { name, value } = event.target;
+        setEditingDevice({ ...editingDevice, [name]: value });
+    };
+
     return (
-        <div>
+        <div className="dashboard-container">
             <h1>Device Dashboard</h1>
+            <div className="search-bar">
+                <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={handleSearch}
+                    placeholder="Search by username or user ID..."
+                />
+            </div>
             <div>
                 <label>
                     <input
@@ -35,44 +87,107 @@ const Dashboard = () => {
             </div>
 
             {showWithoutUser ? (
-                <div>
+                <div className="device-list">
                     <h2>Devices without user</h2>
                     <ul>
                         {devicesWithoutUser.map(device => (
                             <li key={device.device_id}>
-                                {device.name} ({device.type})
+                                {device.name} ({device.type}) - State Topic: {device.state_topic}
+                                <button onClick={() => handleEditClick(device)}>Edit</button>
+                                <button onClick={() => handleDeleteClick(device.device_id)}>Delete</button>
                             </li>
                         ))}
                     </ul>
                 </div>
             ) : (
-                <div>
-                    {users.length > 0 ? (
-                        users.reduce((grouped, currentUser) => {
-                            const existingGroup = grouped.find(group => group.user_id === currentUser.user_id);
-                            if (existingGroup) {
-                                existingGroup.devices.push({ name: currentUser.name, type: currentUser.type });
-                            } else {
-                                grouped.push({
-                                    user_id: currentUser.user_id,
-                                    username: currentUser.username,
-                                    devices: currentUser.device_id ? [{ name: currentUser.name, type: currentUser.type }] : []
-                                });
-                            }
-                            return grouped;
-                        }, []).map(user => (
-                            <div key={user.user_id}>
-                                <h3>{user.username}</h3>
-                                <ul>
-                                    {user.devices.map(device => (
-                                        <li key={device.name}>
-                                            {device.name} ({device.type})
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        ))
-                    ) : <p>Loading...</p>}
+                <div className="user-list">
+                    {filteredUsers.reduce((grouped, currentUser) => {
+                        const existingGroup = grouped.find(group => group.user_id === currentUser.user_id);
+                        if (existingGroup) {
+                            existingGroup.devices.push(currentUser);
+                        } else {
+                            grouped.push({
+                                user_id: currentUser.user_id,
+                                username: currentUser.username,
+                                devices: currentUser.device_id ? [currentUser] : []
+                            });
+                        }
+                        return grouped;
+                    }, []).map(user => (
+                        <div key={user.user_id} className="user">
+                            <h3>{user.username} (ID: {user.user_id})</h3>
+                            <ul className="device-details">
+                                {user.devices.map(device => (
+                                    <li key={device.device_id}>
+                                        <strong>{device.name} ({device.type})</strong><br />
+                                        State Topic: {device.state_topic} <br />
+                                        Command Topic: {device.command_topic} <br />
+                                        Payload On: {device.payload_on}, Payload Off: {device.payload_off}
+                                        <button onClick={() => handleEditClick(device)}>Edit</button>
+                                        <button onClick={() => handleDeleteClick(device.device_id)}>Delete</button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
+                </div>
+            )}
+
+            {editingDevice && (
+                <div className="edit-form">
+                    <h2>Edit Device</h2>
+                    <form onSubmit={handleEditSubmit}>
+                        <label>Name:
+                            <input
+                                type="text"
+                                name="name"
+                                value={editingDevice.name}
+                                onChange={handleInputChange}
+                            />
+                        </label>
+                        <label>Type:
+                            <input
+                                type="text"
+                                name="type"
+                                value={editingDevice.type}
+                                onChange={handleInputChange}
+                            />
+                        </label>
+                        <label>State Topic:
+                            <input
+                                type="text"
+                                name="state_topic"
+                                value={editingDevice.state_topic}
+                                onChange={handleInputChange}
+                            />
+                        </label>
+                        <label>Command Topic:
+                            <input
+                                type="text"
+                                name="command_topic"
+                                value={editingDevice.command_topic}
+                                onChange={handleInputChange}
+                            />
+                        </label>
+                        <label>Payload On:
+                            <input
+                                type="text"
+                                name="payload_on"
+                                value={editingDevice.payload_on}
+                                onChange={handleInputChange}
+                            />
+                        </label>
+                        <label>Payload Off:
+                            <input
+                                type="text"
+                                name="payload_off"
+                                value={editingDevice.payload_off}
+                                onChange={handleInputChange}
+                            />
+                        </label>
+                        <button type="submit">Save</button>
+                        <button type="button" onClick={() => setEditingDevice(null)}>Cancel</button>
+                    </form>
                 </div>
             )}
         </div>
