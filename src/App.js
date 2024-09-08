@@ -95,55 +95,59 @@ const Dashboard = () => {
             </div>
 
             {showWithoutUser ? (
-                <div className="device-list">
-                    <h2>Devices without user</h2>
-                    <ul>
-                        {devicesWithoutUser.map(device => (
-                            <li key={device.device_id}>
-                                {device.name} ({device.type}) - State Topic: {device.state_topic}
-                                <div className="actions">
-                                    <button className="edit-btn" onClick={() => handleEditClick(device)}>Edit</button>
-                                    <button className="delete-btn" onClick={() => handleDeleteClick(device.device_id)}>Delete</button>
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            ) : (
-                <div className="user-list">
-                    {filteredUsers.reduce((grouped, currentUser) => {
-                        const existingGroup = grouped.find(group => group.user_id === currentUser.user_id);
-                        if (existingGroup) {
-                            existingGroup.devices.push(currentUser);
-                        } else {
-                            grouped.push({
-                                user_id: currentUser.user_id,
-                                username: currentUser.username,
-                                devices: currentUser.device_id ? [currentUser] : []
-                            });
-                        }
-                        return grouped;
-                    }, []).map(user => (
-                        <div key={user.user_id} className="user">
-                            <h3>{user.username} (ID: {user.user_id})</h3>
-                            <ul className="device-details">
-                                {user.devices.map(device => (
-                                    <li key={device.device_id}>
-                                        <strong>{device.name} ({device.type})</strong><br />
-                                        State Topic: {device.state_topic} <br />
-                                        Command Topic: {device.command_topic} <br />
-                                        Payload On: {device.payload_on}, Payload Off: {device.payload_off}
-                                        <div className="actions">
-                                            <button className="edit-btn" onClick={() => handleEditClick(device)}>Edit</button>
-                                            <button className="delete-btn" onClick={() => handleDeleteClick(device.device_id)}>Delete</button>
-                                        </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
+    <div className="device-list">
+        <h2>Devices without user</h2>
+        <ul className="device-details">
+            {devicesWithoutUser.map(device => (
+                <li key={device.device_id}>
+                    <strong>{device.name} ({device.type})</strong><br />
+                    State Topic: {device.state_topic} <br />
+                    Command Topic: {device.command_topic} <br />
+                    Payload On: {device.payload_on}, Payload Off: {device.payload_off}
+                    <div className="actions">
+                        <button className="edit-btn" onClick={() => handleEditClick(device)}>Edit</button>
+                        <button className="delete-btn" onClick={() => handleDeleteClick(device.device_id)}>Delete</button>
+                    </div>
+                </li>
+            ))}
+        </ul>
+    </div>
+) : (
+    <div className="user-list">
+        {filteredUsers.reduce((grouped, currentUser) => {
+            const existingGroup = grouped.find(group => group.user_id === currentUser.user_id);
+            if (existingGroup) {
+                existingGroup.devices.push(currentUser);
+            } else {
+                grouped.push({
+                    user_id: currentUser.user_id,
+                    username: currentUser.username,
+                    devices: currentUser.device_id ? [currentUser] : []
+                });
+            }
+            return grouped;
+        }, []).map(user => (
+            <div key={user.user_id} className="user">
+                <h3>{user.username} (ID: {user.user_id})</h3>
+                <ul className="device-details">
+                    {user.devices.map(device => (
+                        <li key={device.device_id}>
+                            <strong>{device.name} ({device.type})</strong><br />
+                            State Topic: {device.state_topic} <br />
+                            Command Topic: {device.command_topic} <br />
+                            Payload On: {device.payload_on}, Payload Off: {device.payload_off}
+                            <div className="actions">
+                                <button className="edit-btn" onClick={() => handleEditClick(device)}>Edit</button>
+                                <button className="delete-btn" onClick={() => handleDeleteClick(device.device_id)}>Delete</button>
+                            </div>
+                        </li>
                     ))}
-                </div>
-            )}
+                </ul>
+            </div>
+        ))}
+    </div>
+)}
+
 
             {showEditPopup && (
                 <div className="popup">
