@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import './App.css';
+import './Dashboard.css';
 
 const Dashboard = () => {
     const [users, setUsers] = useState([]);
@@ -9,9 +9,11 @@ const Dashboard = () => {
     const [showWithoutUser, setShowWithoutUser] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [editingDevice, setEditingDevice] = useState(null);
+    const [showEditPopup, setShowEditPopup] = useState(false);
+    const [deviceToDelete, setDeviceToDelete] = useState(null);
+    const [showDeletePopup, setShowDeletePopup] = useState(false);
 
     useEffect(() => {
-        
         axios.get('http://iot.mycdncloud.com:3005/users')
             .then(response => {
                 setUsers(response.data);
@@ -19,6 +21,7 @@ const Dashboard = () => {
             })
             .catch(error => console.error('Error fetching users:', error));
 
+        // Fetch devices without user
         axios.get('http://iot.mycdncloud.com:3005/devices/without-user')
             .then(response => {
                 setDevicesWithoutUser(response.data);
@@ -38,21 +41,28 @@ const Dashboard = () => {
 
     const handleEditClick = (device) => {
         setEditingDevice(device);
+        setShowEditPopup(true);
     };
 
     const handleEditSubmit = (event) => {
         event.preventDefault();
         axios.put(`http://iot.mycdncloud.com:3005/devices/${editingDevice.device_id}`, editingDevice)
             .then(() => {
-                setEditingDevice(null);
+                setShowEditPopup(false);
                 window.location.reload(); // Refresh data
             })
             .catch(error => console.error('Error updating device:', error));
     };
 
     const handleDeleteClick = (device_id) => {
-        axios.delete(`http://iot.mycdncloud.com:3005/devices/${device_id}`)
+        setDeviceToDelete(device_id);
+        setShowDeletePopup(true);
+    };
+
+    const confirmDelete = () => {
+        axios.delete(`http://iot.mycdncloud.com:3005/devices/${deviceToDelete}`)
             .then(() => {
+                setShowDeletePopup(false);
                 window.location.reload();
             })
             .catch(error => console.error('Error deleting device:', error));
@@ -92,8 +102,10 @@ const Dashboard = () => {
                         {devicesWithoutUser.map(device => (
                             <li key={device.device_id}>
                                 {device.name} ({device.type}) - State Topic: {device.state_topic}
-                                <button onClick={() => handleEditClick(device)}>Edit</button>
-                                <button onClick={() => handleDeleteClick(device.device_id)}>Delete</button>
+                                <div className="actions">
+                                    <button className="edit-btn" onClick={() => handleEditClick(device)}>Edit</button>
+                                    <button className="delete-btn" onClick={() => handleDeleteClick(device.device_id)}>Delete</button>
+                                </div>
                             </li>
                         ))}
                     </ul>
@@ -122,8 +134,10 @@ const Dashboard = () => {
                                         State Topic: {device.state_topic} <br />
                                         Command Topic: {device.command_topic} <br />
                                         Payload On: {device.payload_on}, Payload Off: {device.payload_off}
-                                        <button onClick={() => handleEditClick(device)}>Edit</button>
-                                        <button onClick={() => handleDeleteClick(device.device_id)}>Delete</button>
+                                        <div className="actions">
+                                            <button className="edit-btn" onClick={() => handleEditClick(device)}>Edit</button>
+                                            <button className="delete-btn" onClick={() => handleDeleteClick(device.device_id)}>Delete</button>
+                                        </div>
                                     </li>
                                 ))}
                             </ul>
@@ -132,61 +146,73 @@ const Dashboard = () => {
                 </div>
             )}
 
-            {editingDevice && (
-                <div className="edit-form">
-                    <h2>Edit Device</h2>
-                    <form onSubmit={handleEditSubmit}>
-                        <label>Name:
-                            <input
-                                type="text"
-                                name="name"
-                                value={editingDevice.name}
-                                onChange={handleInputChange}
-                            />
-                        </label>
-                        <label>Type:
-                            <input
-                                type="text"
-                                name="type"
-                                value={editingDevice.type}
-                                onChange={handleInputChange}
-                            />
-                        </label>
-                        <label>State Topic:
-                            <input
-                                type="text"
-                                name="state_topic"
-                                value={editingDevice.state_topic}
-                                onChange={handleInputChange}
-                            />
-                        </label>
-                        <label>Command Topic:
-                            <input
-                                type="text"
-                                name="command_topic"
-                                value={editingDevice.command_topic}
-                                onChange={handleInputChange}
-                            />
-                        </label>
-                        <label>Payload On:
-                            <input
-                                type="text"
-                                name="payload_on"
-                                value={editingDevice.payload_on}
-                                onChange={handleInputChange}
-                            />
-                        </label>
-                        <label>Payload Off:
-                            <input
-                                type="text"
-                                name="payload_off"
-                                value={editingDevice.payload_off}
-                                onChange={handleInputChange}
-                            />
-                        </label>
-                        <button type="submit">Save</button>
-                        <button type="button" onClick={() => setEditingDevice(null)}>Cancel</button>
-                    </form>
+            {showEditPopup && (
+                <div className="popup">
+                    <div className="popup-inner">
+                        <h2>Edit Device</h2>
+                        <form onSubmit={handleEditSubmit}>
+                            <label>Name:
+                                <input
+                                    type="text"
+                                    name="name"
+                                    value={editingDevice.name}
+                                    onChange={handleInputChange}
+                                />
+                            </label>
+                            <label>Type:
+                                <input
+                                    type="text"
+                                    name="type"
+                                    value={editingDevice.type}
+                                    onChange={handleInputChange}
+                                />
+                            </label>
+                            <label>State Topic:
+                                <input
+                                    type="text"
+                                    name="state_topic"
+                                    value={editingDevice.state_topic}
+                                    onChange={handleInputChange}
+                                />
+                            </label>
+                            <label>Command Topic:
+                                <input
+                                    type="text"
+                                    name="command_topic"
+                                    value={editingDevice.command_topic}
+                                    onChange={handleInputChange}
+                                />
+                            </label>
+                            <label>Payload On:
+                                <input
+                                    type="text"
+                                    name="payload_on"
+                                    value={editingDevice.payload_on}
+                                    onChange={handleInputChange}
+                                />
+                            </label>
+                            <label>Payload Off:
+                                <input
+                                    type="text"
+                                    name="payload_off"
+                                    value={editingDevice.payload_off}
+                                    onChange={handleInputChange}
+                                />
+                            </label>
+                            <button type="submit">Save</button>
+                            <button type="button" onClick={() => setShowEditPopup(false)}>Cancel</button>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {showDeletePopup && (
+                <div className="popup">
+                    <div className="popup-inner">
+                        <h2>Are you sure you want to delete this device?</h2>
+                        <button onClick={confirmDelete}>Yes, Delete</button>
+                        <button onClick={() => setShowDeletePopup(false)}>Cancel</button>
+                    </div>
                 </div>
             )}
         </div>
