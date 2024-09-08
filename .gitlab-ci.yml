@@ -1,0 +1,27 @@
+stages:
+  - build_push_image
+
+build_push_image:
+  stage: build_push_image
+  image: docker:27.0.3
+  services:
+    - docker:27.0.3-dind
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    - git config --global user.email "laabidi.wassim250@gmail.com" 
+    - git config --global user.name "Wassim_Laabidi"
+    - git remote set-url origin https://oauth2:$CI_PUSH_TOKEN@gitlab.com/wassim_laabidi/admin-dashboard-frontend.git 
+  script:
+    - git fetch --tags
+    - VERSION=$(git describe --tags --abbrev=0 2>/dev/null || echo "1.0.0")
+    - VERSION=$(echo $VERSION | awk -F. '{print $1"."$2"."$3+1}')
+    - echo "Building version $VERSION"
+    - echo $VERSION > version.txt
+    - docker build -t registry.gitlab.com/wassim_laabidi/admin-dashboard-frontend:$VERSION .
+    - docker push registry.gitlab.com/wassim_laabidi/admin-dashboard-frontend:$VERSION
+    - git tag $VERSION
+    - git push origin $VERSION --force -o ci.skip
+  artifacts:
+    paths:
+      - version.txt
+    expire_in: 1 week
