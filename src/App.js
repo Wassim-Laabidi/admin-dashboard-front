@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import './app.css';
+import './App.css';
 
 const Dashboard = () => {
     const [users, setUsers] = useState([]);
