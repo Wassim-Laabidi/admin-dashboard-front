@@ -37,7 +37,7 @@ function App() {
 
     const handleAddDevice = async () => {
         try {
-            await axios.post('/api/devices', newDevice);
+            await axios.post('http://iot.mycdncloud.com:3005/api/devices', newDevice);
             fetchDevices();
             setNewDevice({
                 device_id: '',
@@ -57,7 +57,7 @@ function App() {
 
     const handleDeleteDevice = async (device_id) => {
         try {
-            await axios.delete(`/api/devices/${device_id}`);
+            await axios.delete(`http://iot.mycdncloud.com:3005/api/devices/${device_id}`);
             fetchDevices();
         } catch (error) {
             console.error('Error deleting device:', error);
